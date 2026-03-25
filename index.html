@@ -1,0 +1,891 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENZIMAS — Prof. Jorge Ñañez | Odontología I</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #030810;
+  --panel: rgba(5,18,40,0.88);
+  --border: rgba(0,200,255,0.25);
+  --accent: #00c8ff;
+  --accent2: #00ff9d;
+  --accent3: #ff6b35;
+  --text: #c8e6f5;
+  --text-dim: #5a8aa0;
+  --gold: #ffd700;
+  --red: #ff4444;
+  --green: #00ff9d;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;overflow-x:hidden;}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+/* HEADER */
+#header{position:relative;z-index:10;text-align:center;padding:2rem 1rem 1rem;border-bottom:1px solid var(--border);}
+#header h1{font-family:'Orbitron',monospace;font-size:clamp(1.8rem,5vw,3.2rem);font-weight:900;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;letter-spacing:4px;}
+#header p{color:var(--text-dim);font-size:.9rem;margin-top:.4rem;letter-spacing:2px;}
+.badge{display:inline-block;background:var(--accent3);color:#fff;font-size:.7rem;padding:.2rem .6rem;border-radius:20px;margin-top:.5rem;font-weight:600;letter-spacing:1px;}
+
+/* NAV TABS */
+#nav{position:relative;z-index:10;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;padding:1rem;background:rgba(0,0,0,.4);}
+.tab-btn{font-family:'Exo 2',sans-serif;font-size:.78rem;font-weight:600;padding:.5rem 1rem;border:1px solid var(--border);
+  background:rgba(0,200,255,.05);color:var(--text-dim);border-radius:4px;cursor:pointer;transition:all .25s;letter-spacing:1px;}
+.tab-btn:hover,.tab-btn.active{background:rgba(0,200,255,.15);color:var(--accent);border-color:var(--accent);}
+
+/* MAIN LAYOUT */
+#main{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:1.5rem;}
+
+/* CONTENT PANEL */
+.content-panel{display:none;animation:fadeIn .4s ease;}
+.content-panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.2rem;
+  backdrop-filter:blur(12px);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.card h2{font-family:'Orbitron',monospace;font-size:1rem;color:var(--accent);margin-bottom:1rem;letter-spacing:2px;text-transform:uppercase;}
+.card h3{font-family:'Exo 2',sans-serif;font-size:.95rem;color:var(--accent2);margin:.8rem 0 .4rem;font-weight:600;}
+.card p,.card li{font-size:.88rem;line-height:1.7;color:var(--text);margin-bottom:.4rem;}
+.card ul,.card ol{padding-left:1.2rem;}
+.card li{margin-bottom:.3rem;}
+
+/* SPEAK BUTTON */
+.speak-btn{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,200,255,.1);border:1px solid var(--accent);
+  color:var(--accent);padding:.35rem .8rem;border-radius:20px;font-size:.75rem;cursor:pointer;transition:all .2s;margin-bottom:.8rem;}
+.speak-btn:hover{background:rgba(0,200,255,.25);}
+.speak-btn.speaking{background:rgba(0,200,255,.3);animation:pulse-btn .8s infinite alternate;}
+@keyframes pulse-btn{from{box-shadow:0 0 5px var(--accent)}to{box-shadow:0 0 15px var(--accent)}}
+
+/* HIGHLIGHT */
+.hl-blue{color:var(--accent);font-weight:600;}
+.hl-green{color:var(--accent2);font-weight:600;}
+.hl-orange{color:var(--accent3);font-weight:600;}
+.hl-gold{color:var(--gold);font-weight:600;}
+
+/* TABLE */
+.bio-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.8rem 0;}
+.bio-table th{background:rgba(0,200,255,.15);color:var(--accent);padding:.5rem .7rem;text-align:left;border:1px solid var(--border);font-family:'Orbitron',monospace;font-size:.72rem;}
+.bio-table td{padding:.45rem .7rem;border:1px solid var(--border);color:var(--text);}
+.bio-table tr:nth-child(even)td{background:rgba(255,255,255,.03);}
+
+/* FORMULA BOX */
+.formula-box{background:rgba(0,255,157,.05);border:1px solid var(--accent2);border-radius:8px;padding:.8rem 1rem;
+  font-family:'Share Tech Mono',monospace;font-size:.9rem;color:var(--accent2);margin:.6rem 0;text-align:center;}
+
+/* INFO BOX */
+.info-box{background:rgba(255,107,53,.07);border-left:3px solid var(--accent3);padding:.7rem 1rem;border-radius:0 6px 6px 0;margin:.6rem 0;font-size:.83rem;}
+.tip-box{background:rgba(0,255,157,.07);border-left:3px solid var(--accent2);padding:.7rem 1rem;border-radius:0 6px 6px 0;margin:.6rem 0;font-size:.83rem;}
+
+/* TUTOR */
+#tutor-panel{position:fixed;bottom:1.5rem;right:1.5rem;z-index:100;width:340px;}
+#tutor-bubble{background:var(--panel);border:1px solid var(--accent);border-radius:12px;padding:1rem;
+  backdrop-filter:blur(20px);display:none;flex-direction:column;gap:.6rem;box-shadow:0 0 30px rgba(0,200,255,.15);}
+#tutor-bubble.open{display:flex;}
+#tutor-header{display:flex;align-items:center;gap:.6rem;}
+.tutor-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.tutor-name{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--accent);letter-spacing:1px;}
+.tutor-sub{font-size:.65rem;color:var(--text-dim);}
+#tutor-messages{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;}
+.msg-ai,.msg-user{font-size:.8rem;padding:.5rem .7rem;border-radius:8px;line-height:1.5;}
+.msg-ai{background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.2);color:var(--text);}
+.msg-user{background:rgba(0,255,157,.08);border:1px solid rgba(0,255,157,.2);color:var(--accent2);align-self:flex-end;max-width:85%;}
+#tutor-input-row{display:flex;gap:.4rem;}
+#tutor-input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-size:.8rem;padding:.4rem .6rem;outline:none;font-family:'Exo 2',sans-serif;}
+#tutor-input:focus{border-color:var(--accent);}
+#tutor-send{background:var(--accent);color:#000;border:none;border-radius:6px;padding:.4rem .7rem;cursor:pointer;font-weight:700;font-size:.8rem;}
+#tutor-toggle{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;cursor:pointer;font-size:1.5rem;box-shadow:0 0 20px rgba(0,200,255,.4);margin-top:.5rem;align-self:flex-end;
+  transition:transform .2s;}
+#tutor-toggle:hover{transform:scale(1.1);}
+.tutor-typing{color:var(--text-dim);font-size:.75rem;font-style:italic;}
+
+/* QUIZ */
+#quiz-container{}
+.q-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1.4rem;margin-bottom:1rem;backdrop-filter:blur(12px);}
+.q-num{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--text-dim);margin-bottom:.4rem;letter-spacing:2px;}
+.q-text{font-size:.92rem;color:var(--text);margin-bottom:.9rem;line-height:1.6;}
+.q-options{display:flex;flex-direction:column;gap:.4rem;}
+.q-opt{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:.55rem .9rem;
+  font-size:.84rem;cursor:pointer;transition:all .2s;color:var(--text);text-align:left;}
+.q-opt:hover{border-color:var(--accent);background:rgba(0,200,255,.08);}
+.q-opt.correct{background:rgba(0,255,157,.15);border-color:var(--accent2);color:var(--accent2);}
+.q-opt.wrong{background:rgba(255,68,68,.12);border-color:var(--red);color:var(--red);}
+.q-opt.revealed{background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.3);}
+.q-explanation{font-size:.8rem;color:var(--text-dim);margin-top:.6rem;padding:.5rem .7rem;
+  background:rgba(0,200,255,.05);border-radius:6px;border-left:2px solid var(--accent);display:none;}
+.q-explanation.show{display:block;}
+
+#quiz-score{text-align:center;padding:2rem;display:none;}
+#quiz-score h2{font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--accent);margin-bottom:.5rem;}
+#quiz-score .score-num{font-size:3rem;font-weight:900;color:var(--accent2);}
+#quiz-reset{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;
+  padding:.7rem 2rem;color:#000;font-weight:700;cursor:pointer;font-size:.9rem;margin-top:1rem;}
+
+/* PROGRESS BAR */
+.quiz-progress{background:rgba(255,255,255,.05);border-radius:20px;height:6px;margin-bottom:1.5rem;overflow:hidden;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:20px;transition:width .4s ease;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px;}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div id="header">
+  <h1>⚗️ ENZIMAS</h1>
+  <p>BIOQUÍMICA · ODONTOLOGÍA I · UNIDAD DIDÁCTICA INTERACTIVA</p>
+  <span class="badge">🎓 Con Prof. Jorge Ñañez · IA + Voz</span>
+</div>
+
+<div id="nav">
+  <button class="tab-btn active" onclick="showTab('t1')">📌 Intro & Estructura</button>
+  <button class="tab-btn" onclick="showTab('t2')">🔗 Modelos & Clasificación</button>
+  <button class="tab-btn" onclick="showTab('t3')">⚡ Características</button>
+  <button class="tab-btn" onclick="showTab('t4')">📈 Cinética Enzimática</button>
+  <button class="tab-btn" onclick="showTab('t5')">🚫 Inhibición</button>
+  <button class="tab-btn" onclick="showTab('t6')">🔄 Regulación</button>
+  <button class="tab-btn" onclick="showTab('t7')">🏥 Diagnóstico Clínico</button>
+  <button class="tab-btn" onclick="showTab('t8')">📝 Cuestionario 20Q</button>
+</div>
+
+<div id="main">
+
+<!-- TAB 1: INTRO & ESTRUCTURA -->
+<div id="t1" class="content-panel active">
+  <div class="card">
+    <h2>¿Qué son las Enzimas?</h2>
+    <button class="speak-btn" onclick="speak('t1-intro',this)">🔊 Escuchar sección</button>
+    <div id="t1-intro">
+      <p>Las enzimas son <span class="hl-blue">catalizadores biológicos macromoleculares</span>, capaces de <span class="hl-green">acelerar la velocidad</span> de una reacción química específica para un determinado sustrato.</p>
+      <p>En su mayoría son <span class="hl-orange">proteínas</span>. Sin embargo, también existen las <span class="hl-gold">ribozimas</span>: moléculas de RNA que también funcionan como catalizadores biológicos.</p>
+    </div>
+    <h3>Importancia de las Enzimas</h3>
+    <ul>
+      <li>Papel fundamental en el <span class="hl-blue">metabolismo celular</span></li>
+      <li>Cada paso de una <span class="hl-green">vía metabólica</span> está catalizado por una enzima</li>
+      <li>Los niveles de enzimas en <span class="hl-orange">sangre</span> son clave para el <strong>diagnóstico de enfermedades</strong></li>
+      <li>En <span class="hl-gold">farmacología</span>, muchos fármacos son inhibidores de la actividad enzimática</li>
+      <li>Industria de la alimentación y agricultura</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Estructura de las Enzimas</h2>
+    <button class="speak-btn" onclick="speak('t1-struct',this)">🔊 Escuchar sección</button>
+    <div id="t1-struct">
+      <p>La estructura puede estar formada por:</p>
+      <ul>
+        <li><span class="hl-blue">Una cadena peptídica</span> → Estructura Terciaria</li>
+        <li><span class="hl-green">Varias cadenas peptídicas</span> → Estructura Cuaternaria</li>
+      </ul>
+      <h3>Sitio Activo</h3>
+      <p>Es el <span class="hl-orange">sitio de unión del sustrato a la enzima</span> y donde se lleva a cabo la catálisis. Es una región específica de la enzima donde se une el sustrato.</p>
+      <h3>Características del Sitio Activo</h3>
+      <ul>
+        <li><span class="hl-blue">A. Especificidad</span> para el sustrato</li>
+        <li><span class="hl-green">B. Pequeña región 3D</span> de la proteína. El sustrato interactúa con residuos de aminoácidos que pueden estar lejos en la secuencia primaria</li>
+        <li><span class="hl-orange">C. Enlace no covalente</span> al sustrato (interacciones débiles)</li>
+        <li>D. Hay regiones de <span class="hl-gold">contacto</span> y regiones <span class="hl-gold">catalíticas</span></li>
+        <li>E. Puede estar conformado por <span class="hl-blue">residuos distantes</span> en la estructura primaria</li>
+        <li>F. Requiere <span class="hl-green">arreglo tridimensional adecuado</span> para lograr actividad funcional óptima</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tipos de Aminoácidos del Centro Activo</h2>
+    <button class="speak-btn" onclick="speak('t1-aa',this)">🔊 Escuchar sección</button>
+    <div id="t1-aa">
+      <ul>
+        <li><span class="hl-blue">Estructurales:</span> No establecen enlaces con el sustrato. Son los responsables de la <strong>forma</strong> de la proteína. En la lisozima, de los 129 aa → 124 son estructurales.</li>
+        <li><span class="hl-green">De Fijación:</span> Establecen enlaces débiles con el sustrato y lo fijan.</li>
+        <li><span class="hl-orange">Catalizadores:</span> Al fijarse al sustrato provocan el rompimiento de enlaces. Son responsables de la <strong>transformación del sustrato</strong>.</li>
+      </ul>
+    </div>
+    <table class="bio-table">
+      <tr><th>Aminoácido</th><th>Forma Ácida</th><th>Forma Básica</th></tr>
+      <tr><td>Glutamato y Aspartato</td><td>R – COOH</td><td>R – COO⁻</td></tr>
+      <tr><td>Lisina y Arginina</td><td>R – NH₃⁺</td><td>R – NH₂</td></tr>
+      <tr><td>Cisteína</td><td>R – SH</td><td>R – S⁻</td></tr>
+      <tr><td>Histidina</td><td>NH⁺</td><td>N</td></tr>
+      <tr><td>Tirosina</td><td>R – OH</td><td>R – O⁻</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 2: MODELOS & CLASIFICACIÓN -->
+<div id="t2" class="content-panel">
+  <div class="card">
+    <h2>Modelos de Unión Enzima-Sustrato</h2>
+    <button class="speak-btn" onclick="speak('t2-models',this)">🔊 Escuchar sección</button>
+    <div id="t2-models">
+      <h3>🔑 Modelo de la Llave y la Cerradura (Fisher, 1890)</h3>
+      <p>Explicaba que el centro activo y el sustrato son <span class="hl-blue">perfectamente complementarios</span>. → <span class="hl-orange" style="text-decoration:line-through">DESMENTIDO</span></p>
+      <div class="info-box">❌ Este modelo fue refutado porque no explica los cambios conformacionales que ocurren en la realidad.</div>
+
+      <h3>🔄 Modelo de Ajuste Inducido (Koshland, 1958)</h3>
+      <p>Explica que la unión del sustrato <span class="hl-green">induce un cambio</span> en el centro activo que aumenta la complementariedad. Es un <span class="hl-blue">Reconocimiento molecular dinámico</span>.</p>
+      <ul>
+        <li>Inicialmente el sustrato es <span class="hl-orange">semicomplementario</span> al sitio activo → forma un complejo de transición ES</li>
+        <li>Posteriormente se vuelve <span class="hl-green">completamente complementario</span></li>
+        <li>En el estado de transición, las interacciones débiles entre enzima y sustrato son <span class="hl-gold">óptimas</span></li>
+      </ul>
+      <div class="tip-box">✅ Este es el modelo actualmente aceptado. Recuerda: E + S → ES (semicomplementario) → ES complementario → E + P</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Clasificación Estructural</h2>
+    <button class="speak-btn" onclick="speak('t2-classestruc',this)">🔊 Escuchar sección</button>
+    <div id="t2-classestruc">
+      <ul>
+        <li><span class="hl-blue">A. Simples:</span> Conformadas SOLO por aminoácidos</li>
+        <li><span class="hl-green">B. Conjugadas:</span> Aminoácidos + porción no aminoacídica</li>
+        <li><span class="hl-orange">C. Ribozimas:</span> Formadas por RNA catalítico</li>
+      </ul>
+      <h3>Partes de una Enzima Conjugada</h3>
+      <ul>
+        <li><span class="hl-blue">Apoenzima:</span> Porción proteica de la enzima</li>
+        <li><span class="hl-green">Holoenzima:</span> Proteína + porción no proteica (cofactor o grupo prostético)</li>
+        <li><span class="hl-orange">Cofactor:</span> Coenzima y/o ion metálico</li>
+        <li><span class="hl-gold">Grupo prostético:</span> Componente orgánico unido covalentemente a la apoenzima</li>
+      </ul>
+    </div>
+    <h3>Iones Metálicos (Cofactores)</h3>
+    <table class="bio-table">
+      <tr><th>Ion</th><th>Enzima</th></tr>
+      <tr><td>Cu⁺²</td><td>Citocromo oxidasa</td></tr>
+      <tr><td>Fe⁺² o Fe⁺³</td><td>Catalasa, Peroxidasa</td></tr>
+      <tr><td>K⁺</td><td>Piruvato quinasa</td></tr>
+      <tr><td>Mg⁺²</td><td>Hexoquinasa</td></tr>
+      <tr><td>Mn⁺²</td><td>Arginasa</td></tr>
+      <tr><td>Mo</td><td>Dinitrogenasa</td></tr>
+      <tr><td>Ni⁺²</td><td>Ureasa</td></tr>
+      <tr><td>Se</td><td>Glutation peroxidasa</td></tr>
+    </table>
+    <h3>Coenzimas (Vitaminas)</h3>
+    <table class="bio-table">
+      <tr><th>Vitamina</th><th>Coenzima</th><th>Reacción</th></tr>
+      <tr><td>Biotina</td><td>Biocitina</td><td>CO₂</td></tr>
+      <tr><td>Ac. Pantoténico</td><td>Coenzima A</td><td>Grupo acil</td></tr>
+      <tr><td>Vitamina B12</td><td>Coenz. B12</td><td>H y alquilos</td></tr>
+      <tr><td>Riboflavina</td><td>FAD, FMN</td><td>Electrones</td></tr>
+      <tr><td>Niacina</td><td>NAD, NADP</td><td>Electrones</td></tr>
+      <tr><td>Piridoxina</td><td>Fosfato de piridoxal</td><td>Grupos aminos</td></tr>
+      <tr><td>Tiamina</td><td>Pirofosfato Tiamina</td><td>Aldehídos</td></tr>
+      <tr><td>Ac. Fólico</td><td>Tetrahidrofolato</td><td>Un carbono</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Clasificación Internacional (por reacción catalizada)</h2>
+    <button class="speak-btn" onclick="speak('t2-classintern',this)">🔊 Escuchar sección</button>
+    <div id="t2-classintern">
+      <table class="bio-table">
+        <tr><th>Clase</th><th>Función</th><th>Ejemplos</th><th>Cofactores</th></tr>
+        <tr><td><span class="hl-blue">Oxidorreductasas</span></td><td>Transferencia de electrones</td><td>Oxidasas, peroxidasas, oxigenasas, reductasas</td><td>NAD y FAD</td></tr>
+        <tr><td><span class="hl-green">Transferasas</span></td><td>Transferencia de grupos</td><td>Transcarboxilasas, transaminasas, transmetilasas</td><td>PLP</td></tr>
+        <tr><td><span class="hl-orange">Hidrolasas</span></td><td>Transferencia de grupos al agua</td><td>Esterasas, fosfatasas, peptidasas</td><td>—</td></tr>
+        <tr><td><span class="hl-gold">Liasas</span></td><td>Adición/eliminación a dobles enlaces</td><td>Descarboxilasas (liberan CO₂), Sintasas (sin ATP)</td><td>—</td></tr>
+        <tr><td><span class="hl-blue">Isomerasas</span></td><td>Transferencia dentro de la misma molécula</td><td>Racemasas, Epimerasas, Mutasas</td><td>—</td></tr>
+        <tr><td><span class="hl-green">Ligasas</span></td><td>Formación de enlaces C-C, C-S, C-O, C-N</td><td>Sintetasas, Carboxilasas (unen CO₂)</td><td>ATP ⚡</td></tr>
+      </table>
+      <div class="tip-box">🦷 Tip odontológico: Las lisozimas salivales son hidrolasas que destruyen las paredes bacterianas → primera línea de defensa oral.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nomenclatura de las Enzimas</h2>
+    <p>Se les da un nombre relacionado con la <span class="hl-blue">reacción catalizada</span>, el <span class="hl-green">sustrato</span> o su <span class="hl-orange">mecanismo de acción</span>.</p>
+    <p>Sufijo: <span class="hl-gold">–asa</span> &nbsp;→&nbsp; Ej: <strong>Gluco-quinasa</strong> (fosforila la glucosa)</p>
+  </div>
+</div>
+
+<!-- TAB 3: CARACTERÍSTICAS -->
+<div id="t3" class="content-panel">
+  <div class="card">
+    <h2>Características Generales de las Enzimas</h2>
+    <button class="speak-btn" onclick="speak('t3-caract',this)">🔊 Escuchar sección</button>
+    <div id="t3-caract">
+      <h3>1. Alta Especificidad por el Sustrato</h3>
+      <p>Pueden diferenciar <span class="hl-blue">estereoisómeros</span> e incluso distinguir átomos similares alrededor de un carbono anomérico.</p>
+      <ul>
+        <li><span class="hl-green">Absoluta:</span> Una enzima actúa sobre un SOLO sustrato</li>
+        <li><span class="hl-orange">Relativa:</span> Una enzima actúa sobre diferentes sustratos con el mismo tipo de enlace o un determinado grupo</li>
+        <li><span class="hl-gold">Esteroespecífica:</span> Catalizan la transformación de un sustrato con determinada configuración (cis/trans – L/D)</li>
+      </ul>
+
+      <h3>2. No son Afectadas por la Reacción Química Global</h3>
+      <p>La enzima no se consume en la reacción.</p>
+
+      <h3>3. Producen Desolvatación del Sustrato</h3>
+      <ul>
+        <li>El sustrato en disolución está rodeado de moléculas de agua por interacciones débiles</li>
+        <li>La enzima también está rodeada de agua organizada</li>
+        <li>Al formarse el complejo ES → se <span class="hl-blue">desolvata el sustrato</span> y se desorganiza el agua, incrementando la <span class="hl-green">entropía (desorden)</span> del sistema</li>
+      </ul>
+
+      <h3>4. No Alteran el Equilibrio Químico (ΔG no varía)</h3>
+      <p>Para una reacción catalizada por enzima, el <span class="hl-orange">ΔG (energía libre de Gibbs) ES IGUAL</span> que para una reacción sin enzima.</p>
+
+      <h3>5. Reducen la Energía de Activación (ΔG‡)</h3>
+      <p>La <span class="hl-blue">energía de activación</span> = diferencia entre la energía de los reactivos y la del estado de transición.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>¿Cómo Reducen las Enzimas la Energía de Activación?</h2>
+    <button class="speak-btn" onclick="speak('t3-energía',this)">🔊 Escuchar sección</button>
+    <div id="t3-energía">
+      <ol>
+        <li>El sustrato se une al sitio activo de manera <span class="hl-orange">semicomplementaria</span></li>
+        <li>Establece interacciones débiles → libera <span class="hl-green">energía libre de Gibbs</span></li>
+        <li>El sustrato cambia a un estado de transición más afín → se libera más energía denominada <span class="hl-blue">energía de fijación</span></li>
+        <li>La energía de fijación <span class="hl-gold">reduce el nivel energético del estado de transición</span>, haciéndolo más fácil de alcanzar</li>
+        <li>Una vez superado el estado de transición, la reacción tiende a generar producto hasta alcanzar su equilibrio</li>
+      </ol>
+    </div>
+    <div class="formula-box">Reactivos → [Estado de Transición] → Productos<br>ΔG‡ (sin enzima) >> ΔG‡ (con enzima)</div>
+  </div>
+
+  <div class="card">
+    <h2>Factores que Afectan la Actividad Enzimática</h2>
+    <button class="speak-btn" onclick="speak('t3-factores',this)">🔊 Escuchar sección</button>
+    <div id="t3-factores">
+      <div class="info-box">⚗️ Principio experimental: Se varía el factor a estudiar y los demás permanecen CONSTANTES.</div>
+      <ul>
+        <li><span class="hl-blue">pH:</span> Cada enzima tiene un pH óptimo. Si el pH varía más allá de límites estrechos → desnaturalización y pérdida de actividad. Hay enzimas con óptimo ácido, neutro o básico.</li>
+        <li><span class="hl-green">Temperatura:</span> A bajas temperaturas → disminuye la actividad enzimática. A altas temperaturas → desnaturalización.</li>
+        <li><span class="hl-orange">Concentración de cofactores</span></li>
+        <li><span class="hl-gold">Concentración de enzimas</span></li>
+        <li><span class="hl-blue">Concentración de sustratos</span></li>
+        <li><span class="hl-green">Inhibidores</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: CINÉTICA ENZIMÁTICA -->
+<div id="t4" class="content-panel">
+  <div class="card">
+    <h2>Cinética Enzimática</h2>
+    <button class="speak-btn" onclick="speak('t4-intro',this)">🔊 Escuchar sección</button>
+    <div id="t4-intro">
+      <p>Rama de la química que estudia la <span class="hl-blue">velocidad de las reacciones catalizadas enzimáticamente</span> y los factores que la modifican.</p>
+      <h3>Velocidad de la Reacción</h3>
+      <p>Es el número de moléculas de <span class="hl-orange">SUSTRATO</span> que se transforman en <span class="hl-green">PRODUCTO</span> por unidad de <span class="hl-blue">TIEMPO</span>.</p>
+      <div class="formula-box">V = k · [S] &nbsp; (M·s⁻¹)</div>
+      <p>La velocidad de reacción es proporcional a la concentración del sustrato [S] y a una constante de velocidad (k).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Modelo de Michaelis y Menten</h2>
+    <button class="speak-btn" onclick="speak('t4-mm',this)">🔊 Escuchar sección</button>
+    <div id="t4-mm">
+      <div class="formula-box">E + S ⇌(k₁/k₋₁) ES ⇌(K₂/k₋₂) E + P</div>
+      <p>A tiempos muy cortos (velocidad inicial) la ecuación se simplifica:</p>
+      <div class="formula-box">E + S ⇌(k₁/k₋₁) ES →(k₂) E + P</div>
+      <h3>Constante de Michaelis (Km)</h3>
+      <div class="formula-box">Km = (k₋₁ + k₂) / k₁</div>
+      <h3>Ecuación de Michaelis-Menten</h3>
+      <div class="formula-box">V₀ = (Vmax · [S]) / (Km + [S])</div>
+      <h3>Interpretación de Km</h3>
+      <ul>
+        <li>Km indica la <span class="hl-blue">afinidad de la enzima por el sustrato</span></li>
+        <li>Km indica la <span class="hl-green">[S] a la mitad de la Vmax</span></li>
+        <li><span class="hl-orange">Km ALTO (k₋₁+k₂ altos)</span> → BAJA AFINIDAD</li>
+        <li><span class="hl-green">Km BAJO (k₁ alto)</span> → ALTA AFINIDAD</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Modelo de Lineweaver-Burk (Dobles Recíprocos)</h2>
+    <button class="speak-btn" onclick="speak('t4-lb',this)">🔊 Escuchar sección</button>
+    <div id="t4-lb">
+      <p>Representación <span class="hl-blue">inversa</span> de la gráfica de M-M. Sus valores son 1/X (divididos por 1).</p>
+      <ul>
+        <li>✅ Permite obtener un valor <span class="hl-green">mucho más exacto de la Vmax</span></li>
+        <li>⚠️ Su valor siempre será <span class="hl-orange">mayor que el de M-M</span></li>
+      </ul>
+      <div class="formula-box">1/V₀ = (Km/Vmax) · (1/[S]) + 1/Vmax<br>→ y = mx + b (forma lineal)</div>
+    </div>
+    <h3>Parámetros Enzimáticos Clave</h3>
+    <table class="bio-table">
+      <tr><th>Parámetro</th><th>Definición</th></tr>
+      <tr><td>Km</td><td>[S] a la ½ de Vmax. Afinidad enzima-sustrato. Menor Km = mayor afinidad</td></tr>
+      <tr><td>Kcat</td><td>Número de recambio: moléculas de sustrato → producto por enzima por unidad de tiempo</td></tr>
+      <tr><td>Vmax</td><td>Velocidad máxima teórica (todos los centros activos ocupados)</td></tr>
+      <tr><td>Unidad de enzima</td><td>Transforma 1 μmol de sustrato por minuto</td></tr>
+      <tr><td>Actividad específica</td><td>Unidades de enzima por mg de proteína total</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Kcat y Eficiencia Catalítica</h2>
+    <button class="speak-btn" onclick="speak('t4-kcat',this)">🔊 Escuchar sección</button>
+    <div id="t4-kcat">
+      <p><span class="hl-blue">Kcat (Constante Catalítica)</span> = número de recambio = moléculas de sustrato convertidas en producto por molécula de enzima en unidad de tiempo.</p>
+      <ul>
+        <li>Kcat alta → <span class="hl-green">alta velocidad</span></li>
+        <li><span class="hl-orange">Kcat/Km</span> → mide la <span class="hl-gold">eficiencia de la enzima</span>: Mayor valor = mayor eficiencia. Óptimo: Kcat ALTA – Km BAJA</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Catálisis Enzimática: Mecanismos</h2>
+    <button class="speak-btn" onclick="speak('t4-catalisis',this)">🔊 Escuchar sección</button>
+    <div id="t4-catalisis">
+      <p>Se debe garantizar que el complejo ES forme E+P y <strong>no retorne</strong> a E+S. Mecanismos:</p>
+      <ol>
+        <li><span class="hl-blue">Catálisis ácido-base específica:</span> El <span class="hl-green">agua</span> cede o quita un protón al intermedio inestable → lo transforma en otro compuesto que fácilmente se convierte en producto</li>
+        <li><span class="hl-orange">Catálisis ácido-base general:</span> En enzimas, la transferencia del protón requiere de otro grupo. Las cadenas laterales de aminoácidos catalíticos actúan como dadores/aceptores de electrones. Intervienen: carboxilato, aminos, imidazol o guanidino</li>
+        <li><span class="hl-gold">Catálisis covalente:</span> Formación de un intermediario unido covalentemente a la enzima. El ataque de un grupo nucleófilo (−) o electrófilo (+) del centro activo sobre el sustrato conduce a la unión covalente transitoria</li>
+        <li><span class="hl-blue">Catálisis por iones metálicos:</span> Los iones metálicos cofactores participan directamente en la catálisis</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Enzimas No Michaelianas</h2>
+    <button class="speak-btn" onclick="speak('t4-nomich',this)">🔊 Escuchar sección</button>
+    <div id="t4-nomich">
+      <h3>Enzimas Alostéricas</h3>
+      <p>Presentan un <span class="hl-blue">sitio alostérico</span> diferente al sitio activo, donde se une el <span class="hl-green">modulador</span>.</p>
+      <ul>
+        <li>Suelen ser <span class="hl-orange">multiméricas</span> (con cooperatividad) o monoméricas (sin cooperatividad)</li>
+        <li>Su gráfica es <span class="hl-gold">sigmoidal</span> (no hiperbólica)</li>
+      </ul>
+      <h3>Enzimas Multisustrato</h3>
+      <p><span class="hl-blue">Mecanismo Secuencial:</span> Ambos sustratos se unen antes de liberar cualquier producto. Forma complejo terciario ES₁S₂.</p>
+      <ul>
+        <li><span class="hl-green">Al azar:</span> No hay secuencia obligatoria de entrada/salida</li>
+        <li><span class="hl-orange">Ordenado:</span> Secuencia establecida de entrada de sustratos y salida de productos</li>
+      </ul>
+      <p><span class="hl-gold">Mecanismo Ping-Pong (Doble Desplazamiento):</span> La enzima libre se activa con el primer sustrato formando el primer producto → modificación temporal en la enzima → reacciona con el segundo sustrato. <strong>NO se forma complejo terciario.</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: INHIBICIÓN -->
+<div id="t5" class="content-panel">
+  <div class="card">
+    <h2>Inhibición Enzimática</h2>
+    <button class="speak-btn" onclick="speak('t5-intro',this)">🔊 Escuchar sección</button>
+    <div id="t5-intro">
+      <p><span class="hl-blue">Inhibidores:</span> Pequeñas moléculas químicas o iones que interfieren con las reacciones, ralentizándolas o deteniéndolas.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Inhibición Irreversible</h2>
+    <button class="speak-btn" onclick="speak('t5-irrev',this)">🔊 Escuchar sección</button>
+    <div id="t5-irrev">
+      <p>El inhibidor queda <span class="hl-orange">unido covalentemente</span> a la enzima (principalmente en el sitio activo). El efecto persiste hasta que el organismo produzca más enzimas. Se puede unir a la enzima libre o al complejo ES.</p>
+      <div class="info-box">💊 Ejemplos: Aspirina (inhibe COX-1 irreversiblemente), Cianuro (inhibe citocromo oxidasa), Penicilina (inhibe transpeptidasa bacteriana)</div>
+      <h3>Inhibidores Suicidas</h3>
+      <p>Un compuesto reacciona con la enzima y se convierte en otro compuesto muy reactivo que <span class="hl-red" style="color:var(--red)">bloquea permanentemente</span> la enzima.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Inhibición Reversible (No Covalente)</h2>
+    <button class="speak-btn" onclick="speak('t5-rev',this)">🔊 Escuchar sección</button>
+    <div id="t5-rev">
+      <h3>🔵 Competitiva</h3>
+      <p>Molécula estructuralmente <span class="hl-blue">parecida al sustrato</span> → se une al sitio activo de la enzima LIBRE, pero no puede transformarse en producto.</p>
+      <ul>
+        <li>M-M: <span class="hl-green">Misma Vmax</span> | <span class="hl-orange">Aumenta la Km</span> → disminuye la afinidad</li>
+        <li>L-B: Las rectas se cruzan en el <span class="hl-blue">eje Y</span> (misma Vmax). En eje X, la recta del inhibidor está más cerca del 0</li>
+      </ul>
+      <div class="tip-box">💊 Ejemplo: Estatinas vs. colesterol (inhibición de HMG-CoA reductasa). Metotrexato vs. dihidrofolato reductasa.</div>
+
+      <h3>🟠 No Competitiva</h3>
+      <p>El inhibidor se une a <span class="hl-orange">otro sitio distinto al activo</span> → distorsiona la forma de la enzima. No se parece al sustrato. Se une a E y también al complejo ES.</p>
+      <ul>
+        <li>M-M: <span class="hl-orange">Disminuye Vmax</span> | <span class="hl-green">Misma Km</span> → no afecta la afinidad</li>
+        <li>L-B: Rectas se interceptan en el <span class="hl-orange">eje X</span> (misma Km). Eje Y: recta del inhibidor más alejada del 0</li>
+      </ul>
+
+      <h3>🟡 Acompetitiva</h3>
+      <p>El inhibidor se une a un sitio distinto al activo, <span class="hl-gold">solo al complejo ES</span>. Disminuye Km y Vmax.</p>
+      <ul>
+        <li>M-M: <span class="hl-gold">Disminuye Km</span> (más cerca del 0) | <span class="hl-orange">Disminuye Vmax</span></li>
+        <li>L-B: Rectas <span class="hl-blue">paralelas</span>. Recta del inhibidor más alejada del 0 en eje Y (menor Km) y superior en eje X (menor Vmax)</li>
+      </ul>
+    </div>
+    <table class="bio-table">
+      <tr><th>Tipo</th><th>Vmax</th><th>Km</th><th>Sitio de unión</th><th>L-B</th></tr>
+      <tr><td>Competitiva</td><td>Igual</td><td>Aumenta</td><td>Sitio activo (E libre)</td><td>Mismo punto eje Y</td></tr>
+      <tr><td>No Competitiva</td><td>Disminuye</td><td>Igual</td><td>Sitio diferente (E y ES)</td><td>Mismo punto eje X</td></tr>
+      <tr><td>Acompetitiva</td><td>Disminuye</td><td>Disminuye</td><td>Sitio diferente (solo ES)</td><td>Paralelas</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 6: REGULACIÓN -->
+<div id="t6" class="content-panel">
+  <div class="card">
+    <h2>Regulación Enzimática</h2>
+    <button class="speak-btn" onclick="speak('t6-intro',this)">🔊 Escuchar sección</button>
+    <div id="t6-intro">
+      <ul>
+        <li>Las vías opuestas deben regularse <span class="hl-blue">independientemente</span> para evitar ciclos fútiles</li>
+        <li>Los puntos regulatorios suelen encontrarse al <span class="hl-green">inicio de una ruta metabólica</span></li>
+        <li>Corresponden a reacciones <span class="hl-orange">fisiológicamente irreversibles</span> (para no afectar la vía opuesta)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mecanismos de Regulación Enzimática</h2>
+    <button class="speak-btn" onclick="speak('t6-mec',this)">🔊 Escuchar sección</button>
+    <div id="t6-mec">
+      <h3>A. Compartimentación</h3>
+      <p>Las reacciones opuestas ocurren en <span class="hl-blue">compartimentos celulares diferentes</span> para evitar ciclos fútiles.</p>
+
+      <h3>B. Isoenzimas</h3>
+      <p>Catalizan la <span class="hl-green">misma reacción en diferentes tejidos</span>. Poseen diferentes secuencias de aminoácidos, diferentes cadenas y diferentes Km.</p>
+      <div class="tip-box">🦷 Tip: Las isoenzimas de LDH (lactato deshidrogenasa) se usan en diagnóstico de infarto. Relevante en clínica odontológica intrahospitalaria.</div>
+
+      <h3>C. Modulación Alostérica</h3>
+      <p>El modulador se une a un sitio distinto al activo → puede ocurrir <span class="hl-green">activación</span> o <span class="hl-orange">inhibición</span>. Unión reversible, débil, implica cambios conformacionales. Suele ser en enzimas multiméricas (cinética sigmoidal).</p>
+      <ul>
+        <li><span class="hl-green">Moduladores positivos:</span> Reducen la Km → aumentan la afinidad. Suelen ser productos de vías opuestas o paralelas.</li>
+        <li><span class="hl-orange">Moduladores negativos:</span> Aumentan la Km → reducen la afinidad. Suelen ser productos de esa misma vía (retroalimentación negativa).</li>
+      </ul>
+
+      <h3>D. Modulación Covalente</h3>
+      <p>Unión o eliminación de grupos covalentes a la enzima → activa o desactiva.</p>
+      <ul>
+        <li><span class="hl-green">Altas [glucosa] → Insulina → Desfosforilaciones</span> (activa enzimas anabólicas)</li>
+        <li><span class="hl-orange">Bajas [glucosa] → Glucagón → Fosforilaciones</span> (activa enzimas catabólicas)</li>
+      </ul>
+
+      <h3>E. Zimógenos (Proenzimas)</h3>
+      <p>Son <span class="hl-blue">proenzimas inactivas</span> que, mediante un <span class="hl-gold">corte proteolítico</span>, adquieren sus propiedades catalíticas.</p>
+      <div class="info-box">🦷 Ejemplos: Enzimas gástricas (pepsinógeno → pepsina) y pancreáticas (tripsinógeno → tripsina). Importante en odontología para entender la digestión de proteínas y la saliva.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 7: DIAGNÓSTICO CLÍNICO -->
+<div id="t7" class="content-panel">
+  <div class="card">
+    <h2>Enzimas en el Diagnóstico Clínico</h2>
+    <button class="speak-btn" onclick="speak('t7-diag',this)">🔊 Escuchar sección</button>
+    <div id="t7-diag">
+      <p>Las enzimas en plasma pueden clasificarse en dos grupos:</p>
+      <h3>🔵 Plasma-Específicas</h3>
+      <p>Secretadas por un <span class="hl-blue">grupo de células</span> específico. Tienen función fisiológica en el plasma.</p>
+      <div class="tip-box">Ejemplo: Factores de la coagulación (proteasas plasmáticas), lipoproteína lipasa.</div>
+
+      <h3>🟠 Plasma-No Específicas</h3>
+      <p>Producidas durante el <span class="hl-orange">recambio celular normal</span>. No tienen utilidad fisiológica en el plasma.</p>
+      <ul>
+        <li>La <span class="hl-blue">actividad enzimática puede aumentar</span> por lesión tisular o alteración de la permeabilidad en la membrana</li>
+        <li>Esto se traduce en un <span class="hl-red" style="color:var(--red)">estado patológico</span></li>
+      </ul>
+      <div class="info-box">💡 Principio diagnóstico: Si un tejido se daña → las enzimas intracelulares se liberan al plasma → sus niveles aumentan → se detecta la enfermedad.</div>
+      <h3>Aplicaciones Clínicas Relevantes</h3>
+      <table class="bio-table">
+        <tr><th>Enzima</th><th>Tejido de origen</th><th>Patología indicada</th></tr>
+        <tr><td>AST / ALT</td><td>Hígado</td><td>Hepatitis, cirrosis</td></tr>
+        <tr><td>CK-MB</td><td>Miocardio</td><td>Infarto agudo de miocardio</td></tr>
+        <tr><td>Amilasa / Lipasa</td><td>Páncreas</td><td>Pancreatitis</td></tr>
+        <tr><td>Fosfatasa alcalina</td><td>Hueso, hígado</td><td>Enfermedad ósea, colestasis</td></tr>
+        <tr><td>LDH</td><td>Múltiples tejidos</td><td>Isquemia, necrosis</td></tr>
+      </table>
+      <div class="tip-box">🦷 Odontología: La fosfatasa alcalina es relevante en el metabolismo óseo del periodonto y en el análisis de lesiones periapicales.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 8: CUESTIONARIO -->
+<div id="t8" class="content-panel">
+  <div class="card" style="text-align:center;">
+    <h2>📝 Cuestionario Interactivo — 20 Preguntas</h2>
+    <p style="color:var(--text-dim);font-size:.85rem;">Selecciona la respuesta correcta. Recibirás retroalimentación inmediata.</p>
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="q-progress" style="width:0%"></div></div>
+    <span id="q-counter" style="font-size:.8rem;color:var(--text-dim);">0 / 20 respondidas</span>
+  </div>
+  <div id="quiz-container"></div>
+  <div id="quiz-score">
+    <h2>🎯 RESULTADO FINAL</h2>
+    <div class="score-num" id="score-display">0/20</div>
+    <p id="score-msg" style="color:var(--text-dim);margin-top:.5rem;"></p>
+    <button class="quiz-reset" onclick="resetQuiz()" style="background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;padding:.7rem 2rem;color:#000;font-weight:700;cursor:pointer;font-size:.9rem;margin-top:1rem;">🔄 Reiniciar Cuestionario</button>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<!-- TUTOR VIRTUAL -->
+<div id="tutor-panel">
+  <div id="tutor-bubble">
+    <div id="tutor-header">
+      <div class="tutor-avatar">🎓</div>
+      <div>
+        <div class="tutor-name">PROF. JORGE ÑAÑEZ</div>
+        <div class="tutor-sub">Tutor Virtual de Bioquímica · IA</div>
+      </div>
+    </div>
+    <div id="tutor-messages">
+      <div class="msg-ai">¡Hola Joe! Soy el Prof. Ñañez. Estoy aquí para ayudarte a dominar las enzimas. ¿Tienes alguna duda? Pregúntame cualquier cosa del tema. 🧬</div>
+    </div>
+    <div id="tutor-input-row">
+      <input id="tutor-input" type="text" placeholder="Pregunta al Prof. Ñañez..." onkeydown="if(event.key==='Enter')sendToTutor()">
+      <button id="tutor-send" onclick="sendToTutor()">▶</button>
+    </div>
+  </div>
+  <button id="tutor-toggle" onclick="toggleTutor()">🎓</button>
+</div>
+
+<script>
+// ========== THREE.JS 3D BACKGROUND ==========
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.z = 35;
+
+  // Particles
+  const geo = new THREE.BufferGeometry();
+  const count = 800;
+  const positions = new Float32Array(count*3);
+  const colors = new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    positions[i*3]=(Math.random()-0.5)*120;
+    positions[i*3+1]=(Math.random()-0.5)*80;
+    positions[i*3+2]=(Math.random()-0.5)*60;
+    const r=Math.random();
+    if(r<0.33){colors[i*3]=0;colors[i*3+1]=0.78;colors[i*3+2]=1;}
+    else if(r<0.66){colors[i*3]=0;colors[i*3+1]=1;colors[i*3+2]=0.61;}
+    else{colors[i*3]=1;colors[i*3+1]=0.42;colors[i*3+2]=0.21;}
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  const mat = new THREE.PointsMaterial({size:0.25,vertexColors:true,transparent:true,opacity:0.6});
+  const points = new THREE.Points(geo,mat);
+  scene.add(points);
+
+  // Enzyme-like torus structures
+  const torusMat = new THREE.MeshBasicMaterial({color:0x00c8ff,wireframe:true,transparent:true,opacity:0.08});
+  for(let i=0;i<5;i++){
+    const t = new THREE.Mesh(new THREE.TorusGeometry(4+i*2,0.15,8,40),torusMat);
+    t.position.set((Math.random()-0.5)*50,(Math.random()-0.5)*30,(Math.random()-0.5)*20);
+    t.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,0);
+    scene.add(t);
+  }
+
+  // Helix line
+  const helixPts=[];
+  for(let i=0;i<200;i++){
+    const a=i*0.15;
+    helixPts.push(new THREE.Vector3(Math.cos(a)*6-25,i*0.15-15,Math.sin(a)*6));
+  }
+  const helixGeo=new THREE.BufferGeometry().setFromPoints(helixPts);
+  const helixMat=new THREE.LineBasicMaterial({color:0x00ff9d,transparent:true,opacity:0.15});
+  scene.add(new THREE.Line(helixGeo,helixMat));
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=0.003;
+    points.rotation.y=t*0.1;
+    points.rotation.x=t*0.05;
+    scene.children.forEach((c,i)=>{if(c.isLine||c.geometry?.type==='TorusGeometry')c.rotation.z+=0.002;});
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+})();
+
+// ========== TAB NAVIGATION ==========
+function showTab(id){
+  document.querySelectorAll('.content-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ========== SPEECH ==========
+let currentUtterance=null;
+let currentBtn=null;
+function speak(sectionId, btn){
+  if(currentUtterance){
+    window.speechSynthesis.cancel();
+    if(currentBtn){currentBtn.classList.remove('speaking');currentBtn.textContent='🔊 Escuchar sección';}
+    if(currentBtn===btn){currentUtterance=null;currentBtn=null;return;}
+  }
+  const el=document.getElementById(sectionId);
+  if(!el)return;
+  const text=el.innerText.replace(/\n+/g,' ');
+  const utt=new SpeechSynthesisUtterance(text);
+  utt.lang='es-ES';utt.rate=0.92;utt.pitch=1;
+  const voices=window.speechSynthesis.getVoices();
+  const spanish=voices.find(v=>v.lang.startsWith('es'));
+  if(spanish)utt.voice=spanish;
+  utt.onend=()=>{btn.classList.remove('speaking');btn.textContent='🔊 Escuchar sección';currentUtterance=null;currentBtn=null;};
+  currentUtterance=utt;currentBtn=btn;
+  btn.classList.add('speaking');btn.textContent='⏹ Detener';
+  window.speechSynthesis.speak(utt);
+}
+window.speechSynthesis.onvoiceschanged=()=>{};
+
+// ========== QUIZ ==========
+const questions=[
+  {q:"¿Cuál es la definición correcta de una enzima?",opts:["Lípidos que aceleran reacciones","Catalizadores biológicos macromoleculares que aceleran reacciones específicas","Azúcares que generan energía","Vitaminas que regulan el metabolismo"],ans:1,exp:"Las enzimas son catalizadores biológicos macromoleculares que aceleran la velocidad de una reacción química específica para un determinado sustrato."},
+  {q:"¿Qué son las Ribozimas?",opts:["Proteínas enzimáticas","Moléculas de DNA catalítico","Moléculas de RNA que funcionan como catalizadores biológicos","Lípidos con función enzimática"],ans:2,exp:"Las ribozimas son moléculas de RNA que también funcionan como catalizadores biológicos, distintas de las enzimas proteicas."},
+  {q:"El Sitio Activo de una enzima se caracteriza por:",opts:["Ser una región grande que abarca toda la proteína","Ser una pequeña región 3D donde el sustrato interactúa con residuos de aminoácidos","Estar formado por enlaces covalentes con el sustrato","Ser igual en todas las enzimas"],ans:1,exp:"El sitio activo es una pequeña región 3D de la proteína donde el sustrato interactúa con residuos de aminoácidos. Los residuos pueden estar lejos en la secuencia primaria pero forman el sitio en la estructura tridimensional."},
+  {q:"Los aminoácidos DE FIJACIÓN en el centro activo:",opts:["Son responsables de la forma de la proteína","Son los catalizadores del sustrato","Establecen enlaces débiles con el sustrato y lo fijan","No interactúan con el sustrato"],ans:2,exp:"Los aminoácidos de fijación establecen enlaces débiles con el sustrato y lo fijan, a diferencia de los estructurales (que dan forma) y los catalíticos (que transforman el sustrato)."},
+  {q:"El Modelo de la Llave y la Cerradura (Fisher, 1890):",opts:["Es el modelo actualmente aceptado","Fue desmentido porque no explica los cambios conformacionales","Explica el reconocimiento molecular dinámico","Fue propuesto por Koshland"],ans:1,exp:"El Modelo de la Llave y la Cerradura fue DESMENTIDO. Postulaba que el centro activo y el sustrato son perfectamente complementarios, pero no explica los cambios conformacionales observados."},
+  {q:"En el Modelo de Ajuste Inducido (Koshland, 1958), ¿qué ocurre inicialmente?",opts:["El sustrato es perfectamente complementario al sitio activo","El sustrato es semicomplementario al sitio activo","La enzima se desnaturaliza","No hay formación de complejo ES"],ans:1,exp:"En el Modelo de Ajuste Inducido, inicialmente el sustrato es SEMICOMPLEMENTARIO al sitio activo. La unión induce un cambio conformacional que aumenta la complementariedad hasta volverla óptima."},
+  {q:"¿Cuál es la diferencia entre Apoenzima y Holoenzima?",opts:["Son sinónimos","Apoenzima es la porción proteica; Holoenzima es la proteína + cofactor","Apoenzima incluye el cofactor; Holoenzima es solo proteínas","Apoenzima es una ribozima; Holoenzima es proteica"],ans:1,exp:"Apoenzima es la porción proteica de la enzima. Holoenzima es el conjunto completo: proteína + porción no proteica (cofactor = coenzima y/o ion metálico, o grupo prostético)."},
+  {q:"Las Oxidorreductasas tienen como cofactores principales:",opts:["PLP y tiamina","NAD y FAD","Coenzima A y biotina","ATP y GTP"],ans:1,exp:"Las Oxidorreductasas catalizan transferencia de electrones y usan NAD y FAD como cofactores principales. Ejemplos: oxidasas, peroxidasas, reductasas."},
+  {q:"¿Qué enzimas usan ATP y forman enlaces C-C, C-S, C-O y C-N?",opts:["Hidrolasas","Liasas","Ligasas","Isomerasas"],ans:2,exp:"Las Ligasas (sintetasas, carboxilasas) forman enlaces C-C, C-S, C-O y C-N mediante reacciones de condensación acopladas a la hidrólisis del ATP."},
+  {q:"Las enzimas NO alteran el equilibrio químico de la reacción porque:",opts:["Aumentan la energía del estado de transición","La ΔG (energía libre de Gibbs) es igual con o sin enzima","Consumen sustrato en el proceso","Solo actúan a pH neutro"],ans:1,exp:"Las enzimas no alteran el equilibrio químico. La ΔG (variación de energía libre de Gibbs) es IGUAL para una reacción catalizada o no catalizada. Lo que cambian es la energía de activación (ΔG‡)."},
+  {q:"La Km en la ecuación de Michaelis-Menten indica:",opts:["La velocidad máxima de la reacción","La concentración de enzima total","La [S] a la cual V₀ = ½ Vmax, e indica la afinidad enzima-sustrato","El número de recambio de la enzima"],ans:2,exp:"Km indica: 1) La afinidad de la enzima por el sustrato. 2) La [S] a la mitad de la Vmax. Km BAJO = alta afinidad. Km ALTO = baja afinidad."},
+  {q:"¿Qué mide la relación Kcat/Km?",opts:["La concentración de sustrato necesaria","La eficiencia catalítica de la enzima","La velocidad de desnaturalización","El número de subunidades"],ans:1,exp:"La relación Kcat/Km mide la EFICIENCIA de la enzima. Mayor valor = mayor eficiencia. El óptimo es: Kcat ALTA con Km BAJA."},
+  {q:"La gráfica de Lineweaver-Burk (dobles recíprocos):",opts:["Siempre da una curva hiperbólica","Permite obtener un valor menos exacto de Vmax","Es la representación inversa de M-M y permite mayor exactitud de Vmax","Es igual a la gráfica de M-M"],ans:2,exp:"La gráfica de Lineweaver-Burk es la representación INVERSA de la gráfica de M-M (valores 1/X). Permite obtener un valor MUCHO MÁS EXACTO de la Vmax. Su valor siempre es mayor que el de M-M."},
+  {q:"En la inhibición COMPETITIVA, ¿qué sucede con Vmax y Km?",opts:["Vmax disminuye; Km aumenta","Vmax permanece igual; Km aumenta","Vmax disminuye; Km permanece igual","Ambos disminuyen"],ans:1,exp:"En inhibición competitiva: MISMA Vmax (puede superarse aumentando [S]) y Km AUMENTA (disminuye la afinidad aparente). En Lineweaver-Burk, las rectas se cruzan en el eje Y."},
+  {q:"Un inhibidor NO COMPETITIVO:",opts:["Se une al sitio activo y compite con el sustrato","Se une solo al complejo ES","Se une a un sitio diferente al activo (en E y en ES), disminuyendo Vmax sin cambiar Km","Aumenta la Vmax de la reacción"],ans:2,exp:"El inhibidor no competitivo se une a un sitio distinto al activo, tanto en la enzima libre como en el complejo ES. Disminuye Vmax pero NO cambia Km (no afecta la afinidad). En L-B, las rectas se cortan en el eje X."},
+  {q:"Un inhibidor ACOMPETITIVO se caracteriza por:",opts:["Unirse solo a la enzima libre en el sitio activo","Unirse solo al complejo ES, disminuyendo Km y Vmax","Ser irreversible siempre","Aumentar la Km y mantener la Vmax"],ans:1,exp:"El inhibidor acompetitivo se une SOLO al complejo ES en un sitio diferente al activo. Disminuye TANTO Km como Vmax. En Lineweaver-Burk las rectas son PARALELAS."},
+  {q:"Las enzimas alostéricas:",opts:["Tienen cinética hiperbólica (como M-M)","Presentan solo un sitio de unión","Tienen cinética sigmoidal y un sitio alostérico diferente al activo","Nunca son reguladas"],ans:2,exp:"Las enzimas alostéricas presentan un sitio alostérico diferente al sitio activo donde se une el modulador. Su cinética es SIGMOIDAL (no hiperbólica). Suelen ser enzimas multiméricas (con cooperatividad)."},
+  {q:"Los Zimógenos son:",opts:["Enzimas con actividad máxima desde su síntesis","Proenzimas inactivas que se activan por corte proteolítico","Inhibidores reversibles de enzimas digestivas","Cofactores orgánicos de las transferasas"],ans:1,exp:"Los Zimógenos (proenzimas) carecen de actividad enzimática. Mediante un corte proteolítico adquieren sus propiedades catalíticas. Ejemplos: pepsinógeno → pepsina, tripsinógeno → tripsina."},
+  {q:"En el mecanismo Ping-Pong (doble desplazamiento):",opts:["Ambos sustratos se unen antes de liberar cualquier producto","Se forma un complejo terciario ES₁S₂","La enzima modificada temporalmente reacciona con el segundo sustrato; NO se forma complejo terciario","El primer sustrato siempre entra antes que el segundo"],ans:2,exp:"En el mecanismo Ping-Pong: la enzima libre se activa con el primer sustrato formando el primer producto, genera una modificación TEMPORAL en la enzima, y luego reacciona con el segundo sustrato. NO SE FORMA COMPLEJO TERCIARIO."},
+  {q:"Los niveles elevados de enzimas en plasma de origen no específico indican:",opts:["Funcionamiento normal del metabolismo","Lesión tisular o alteración de la permeabilidad de membrana → estado patológico","Aumento de síntesis de cofactores","Inhibición competitiva sistémica"],ans:1,exp:"Las enzimas plasma-no específicas se elevan por lesión tisular o alteración de la permeabilidad de membrana. Esto se traduce en un estado PATOLÓGICO. Ej: ALT/AST elevadas indican daño hepático; CK-MB elevada indica infarto miocárdico."}
+];
+
+let answered=[];
+let correctCount=0;
+
+function buildQuiz(){
+  const container=document.getElementById('quiz-container');
+  container.innerHTML='';
+  answered=new Array(questions.length).fill(false);
+  correctCount=0;
+  updateProgress();
+  questions.forEach((q,qi)=>{
+    const div=document.createElement('div');
+    div.className='q-card';
+    div.id='qcard-'+qi;
+    div.innerHTML=`<div class="q-num">PREGUNTA ${qi+1} DE 20</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">${q.opts.map((o,oi)=>`<button class="q-opt" onclick="answerQ(${qi},${oi})">${String.fromCharCode(65+oi)}) ${o}</button>`).join('')}</div>
+      <div class="q-explanation" id="exp-${qi}">${q.exp}</div>`;
+    container.appendChild(div);
+  });
+  document.getElementById('quiz-score').style.display='none';
+}
+
+function answerQ(qi,selected){
+  if(answered[qi])return;
+  answered[qi]=true;
+  const q=questions[qi];
+  const card=document.getElementById('qcard-'+qi);
+  const opts=card.querySelectorAll('.q-opt');
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.ans)o.classList.add('correct');
+    else if(i===selected)o.classList.add('wrong');
+    else o.classList.add('revealed');
+  });
+  if(selected===q.ans)correctCount++;
+  document.getElementById('exp-'+qi).classList.add('show');
+  updateProgress();
+  if(answered.every(a=>a))setTimeout(showScore,800);
+}
+
+function updateProgress(){
+  const done=answered.filter(a=>a).length;
+  document.getElementById('q-progress').style.width=(done/questions.length*100)+'%';
+  document.getElementById('q-counter').textContent=`${done} / ${questions.length} respondidas`;
+}
+
+function showScore(){
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('score-display').textContent=`${correctCount}/20`;
+  const pct=correctCount/20;
+  let msg='';
+  if(pct===1)msg='🏆 ¡Perfecto! Eres un maestro de las enzimas.';
+  else if(pct>=0.85)msg='🎉 ¡Excelente! Dominas muy bien el tema.';
+  else if(pct>=0.7)msg='👍 ¡Bien! Repasa los temas que fallaste.';
+  else if(pct>=0.5)msg='📚 Regular. Vuelve a revisar el material.';
+  else msg='💪 Necesitas más práctica. ¡Tú puedes, Joe!';
+  document.getElementById('score-msg').textContent=msg;
+  document.getElementById('quiz-score').scrollIntoView({behavior:'smooth'});
+}
+
+function resetQuiz(){
+  buildQuiz();
+  document.getElementById('t8').scrollIntoView({behavior:'smooth'});
+}
+
+buildQuiz();
+
+// ========== TUTOR VIRTUAL ==========
+let tutorOpen=false;
+function toggleTutor(){
+  tutorOpen=!tutorOpen;
+  document.getElementById('tutor-bubble').classList.toggle('open',tutorOpen);
+}
+
+async function sendToTutor(){
+  const inp=document.getElementById('tutor-input');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  addMsg(msg,'user');
+  const typing=addMsg('Pensando...','ai typing');
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`Eres el Prof. Jorge Ñañez, tutor experto en Bioquímica para estudiantes de odontología de primer año de la universidad en Venezuela. Responde SIEMPRE en español. Eres cercano, motivador y claro. El tema de estudio es ENZIMAS: definición, estructura, sitio activo, modelos de unión (llave-cerradura y ajuste inducido), clasificación estructural e internacional, características, cinética enzimática (Michaelis-Menten, Lineweaver-Burk, Km, Vmax, Kcat), mecanismos de catálisis, inhibición enzimática (irreversible, competitiva, no competitiva, acompetitiva), regulación enzimática (compartimentación, isoenzimas, modulación alostérica, modulación covalente, zimógenos) y enzimas en diagnóstico clínico. Da respuestas concisas y con ejemplos odontológicos cuando sea posible. Usa emojis moderadamente.`,
+        messages:[{role:'user',content:msg}]
+      })
+    });
+    const data=await resp.json();
+    const text=data.content?.[0]?.text||'Lo siento, no pude procesar tu pregunta.';
+    typing.textContent=text;typing.className='msg-ai';
+  }catch(e){
+    typing.textContent='Error al conectar con el tutor. Revisa tu conexión.';typing.className='msg-ai';
+  }
+  const msgs=document.getElementById('tutor-messages');
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addMsg(text,type){
+  const div=document.createElement('div');
+  div.className=type==='user'?'msg-user':'msg-ai '+type.replace('ai','').trim();
+  div.textContent=text;
+  document.getElementById('tutor-messages').appendChild(div);
+  document.getElementById('tutor-messages').scrollTop=9999;
+  return div;
+}
+</script>
+</body>
+</html>
